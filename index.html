@@ -165,7 +165,11 @@
 
 <script>
 var map = L.map('map', { zoomControl: true }).fitBounds([[55.63897765891317,37.43562619864468],[55.66145047847639,37.51274992087614]]);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 28, minZoom: 1 }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 28,        // разрешаем зумить до 28
+    maxNativeZoom: 19,  // но реальные тайлы есть только до 19
+    minZoom: 1
+}).addTo(map);
 
 L.control.locate({
     position: 'topleft',
