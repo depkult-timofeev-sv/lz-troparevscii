@@ -25,27 +25,8 @@
         .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #eee; }
         .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
         .filters { display: flex; flex-direction: column; gap: 8px; }
-        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; text-overflow: ellipsis; }
+        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
         .counter { font-size: 12px; color: #888; margin-top: 6px; }
-
-        .search-wrap { position: relative; }
-        .search-wrap input { padding-right: 32px; }
-        .search-clear {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: none;
-            color: #999;
-            font-size: 18px;
-            line-height: 1;
-            cursor: pointer;
-            padding: 0 4px;
-            display: none;
-        }
-        .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
-        .search-clear:hover { color: #333; }
 
         .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -112,44 +93,35 @@
             .card-photo { max-height: 220px; }
         }
 
-        /* Скрываем крестик закрытия каталога на ПК */
-        @media (min-width: 801px) {
-            #closeCatalog { display: none !important; }
-        }
-
-        .back-link {
-            display: inline-block;
-            font-size: 12px;
-            color: #2f6b3a;
-            text-decoration: none;
-            font-weight: 500;
-            margin-bottom: 2px;
-            transition: color 0.2s ease;
-        }
-        .back-link:hover {
-            color: #1f4d2e;
-            text-decoration: underline;
-        }
+.back-link {
+    display: inline-block;
+    font-size: 12px;
+    color: #2f6b3a;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 2px;
+    transition: color 0.2s ease;
+}
+.back-link:hover {
+    color: #1f4d2e;
+    text-decoration: underline;
+}
     </style>
 </head>
 <body>
 <div class="app">
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-                <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
-                <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
-            </div>
-            <div class="filters">
-                <div class="search-wrap">
-                    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
-                    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
-                </div>
+    <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <h1 style="margin:0;">Имущество ЛЗ «Тропарёвский»</h1>
+        <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
+    </div>
+    <div class="filters">
+                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
-                <select id="accountFilter"><option value="">Все счета</option></select>
-                <select id="molFilter"><option value="">Все МОЛ</option></select>
+		<select id="molFilter"><option value="">Все МОЛ</option></select>
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -190,16 +162,12 @@
 <script src="data/_3.js"></script>
 <script src="data/_4.js"></script>
 <script src="data/_5.js"></script>
-<script src="data/_6.js"></script>
-<script src="data/_7.js"></script>
-<script src="data/_8.js"></script>
-<script src="data/_9.js"></script>
 
 <script>
-var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+var map = L.map('map', { zoomControl: true }).fitBounds([[55.63897765891317,37.43562619864468],[55.66145047847639,37.51274992087614]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 28,
-    maxNativeZoom: 19,
+    maxZoom: 28,        // разрешаем зумить до 28
+    maxNativeZoom: 19,  // но реальные тайлы есть только до 19
     minZoom: 1
 }).addTo(map);
 
@@ -228,8 +196,10 @@ var typeColors = {
     'МАФ': '#8f6d3a',
     'Иное': '#8f3a6d',
     'Инженерная инфраструктура': '#d2691e',
+    'Инженерное сооружение': '#d2691e',
     'Зеленые насаждения': '#2f6b3a',
     'Здания и сооружения': '#5a5a5a',
+    'Здание и сооружение': '#5a5a5a',
     'ДТС': '#c43c39',
     'Транспорт и спецтехника': '#3a3a8f',
     'default': '#c43c39'
@@ -256,9 +226,8 @@ function addLayerToMap(json, layerName, typeName) {
                 inv: p['Инвентарный номер'] || '',
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
-                status: p['Статус'] || '',
-                account: String(p['Счёт'] || '').trim(),
-                mol: String(p['МОЛ'] || '').trim(),
+                status: p['Статус'] || 'Функционирует',
+                mol: p['МОЛ'] || '',
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
                 search: p['Search_Field'] || '',
@@ -270,22 +239,15 @@ function addLayerToMap(json, layerName, typeName) {
     }).addTo(map);
 }
 
-addLayerToMap(json__1, 'layer__1', 'Транспорт и спецтехника');
-addLayerToMap(json__2, 'layer__2', 'ДТС');
-addLayerToMap(json__3, 'layer__3', 'Здания и сооружения');
-addLayerToMap(json__4, 'layer__4', 'Зеленые насаждения');
-addLayerToMap(json__5, 'layer__5', 'Инженерная инфраструктура');
-addLayerToMap(json__6, 'layer__6', 'Иное');
-addLayerToMap(json__7, 'layer__7', 'МАФ');
-addLayerToMap(json__8, 'layer__8', 'Мебель и интерьер');
-addLayerToMap(json__9, 'layer__9', 'Оборудование и инвентарь');
+addLayerToMap(json__1, 'layer__1', 'Инженерное сооружение');
+addLayerToMap(json__2, 'layer__2', 'МАФ');
+addLayerToMap(json__3, 'layer__3', 'ДТС');
+addLayerToMap(json__4, 'layer__4', 'Здание и сооружение');
+addLayerToMap(json__5, 'layer__5', 'Зеленые насаждения');
 
 var typeSelect = document.getElementById('typeFilter');
 var statusSelect = document.getElementById('statusFilter');
-var accountFilter = document.getElementById('accountFilter');
-var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
-var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
@@ -294,45 +256,15 @@ var nextBtn = document.getElementById('nextBtn');
 var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
+var molFilter = document.getElementById('molFilter');
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
 types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
 statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
 
-var allMols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-var allAccounts = Array.from(new Set(allObjects.map(function(o) { return o.account; }).filter(Boolean))).sort();
-
-function fillSelect(select, values, placeholder) {
-    var current = select.value;
-    select.innerHTML = '<option value="">' + placeholder + '</option>';
-    values.forEach(function(v) {
-        var opt = document.createElement('option');
-        opt.value = v;
-        opt.textContent = v;
-        select.appendChild(opt);
-    });
-    if (current && values.indexOf(current) !== -1) {
-        select.value = current;
-    }
-}
-
-function updateCascade() {
-    var acc = accountFilter.value;
-    var mol = molFilter.value;
-
-    var molPool = allObjects.filter(function(o) {
-        return !acc || o.account === acc;
-    });
-    var mols = Array.from(new Set(molPool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-    fillSelect(molFilter, mols, 'Все МОЛ');
-
-    var accPool = allObjects.filter(function(o) {
-        return !mol || o.mol === mol;
-    });
-    var accounts = Array.from(new Set(accPool.map(function(o) { return o.account; }).filter(Boolean))).sort();
-    fillSelect(accountFilter, accounts, 'Все счета');
-}
+var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
 
 var currentPage = 1;
 var pageSize = 50;
@@ -343,12 +275,10 @@ function applyFilters() {
     var type = typeSelect.value;
     var status = statusSelect.value;
     var mol = molFilter.value;
-    var account = accountFilter.value;
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
         if (mol && o.mol !== mol) return false;
-        if (account && o.account !== account) return false;
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
@@ -356,7 +286,6 @@ function applyFilters() {
     renderTable();
     syncMapWithFilter();
 }
-
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
         if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -388,7 +317,7 @@ function renderTable() {
             tr.classList.add('active');
 
             sidebar.classList.remove('open');
-            showMobileToggle();
+            mobileToggle.style.display = 'block';
 
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
@@ -409,39 +338,12 @@ function renderTable() {
     nextBtn.disabled = currentPage >= totalPages;
 }
 
-function showMobileToggle() {
-    if (window.innerWidth <= 800) {
-        mobileToggle.style.display = 'block';
-    } else {
-        mobileToggle.style.display = '';
-    }
-}
-
 prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
 nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
-
-searchInput.addEventListener('input', function() {
-    searchClear.style.display = searchInput.value ? 'block' : 'none';
-    applyFilters();
-});
-
-searchClear.addEventListener('click', function() {
-    searchInput.value = '';
-    searchClear.style.display = 'none';
-    applyFilters();
-});
-
+searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
-
-accountFilter.addEventListener('change', function() {
-    updateCascade();
-    applyFilters();
-});
-molFilter.addEventListener('change', function() {
-    updateCascade();
-    applyFilters();
-});
+molFilter.addEventListener('change', applyFilters);
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
@@ -450,22 +352,14 @@ mobileToggle.addEventListener('click', function() {
 
 closeCatalog.addEventListener('click', function() {
     sidebar.classList.remove('open');
-    showMobileToggle();
-});
-
-window.addEventListener('resize', function() {
-    if (window.innerWidth > 800) {
-        sidebar.classList.remove('open');
-        mobileToggle.style.display = 'none';
-    } else if (!sidebar.classList.contains('open')) {
-        mobileToggle.style.display = 'block';
-    }
+    mobileToggle.style.display = 'block';
 });
 
 function buildPopup(o) {
     var photos = [];
     if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
     if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
+
 
     if (photos.length === 0) {
         return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
@@ -507,7 +401,6 @@ allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
 });
 
-updateCascade();
 applyFilters();
 </script>
 </body>
