@@ -28,6 +28,25 @@
         .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
         .counter { font-size: 12px; color: #888; margin-top: 6px; }
 
+        .search-wrap { position: relative; }
+        .search-wrap input { padding-right: 32px; }
+        .search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #999;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+            display: none;
+        }
+        .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
+        .search-clear:hover { color: #333; }
+
         .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
@@ -93,35 +112,43 @@
             .card-photo { max-height: 220px; }
         }
 
-.back-link {
-    display: inline-block;
-    font-size: 12px;
-    color: #2f6b3a;
-    text-decoration: none;
-    font-weight: 500;
-    margin-bottom: 2px;
-    transition: color 0.2s ease;
-}
-.back-link:hover {
-    color: #1f4d2e;
-    text-decoration: underline;
-}
+        /* Скрываем крестик закрытия каталога на ПК */
+        @media (min-width: 801px) {
+            #closeCatalog { display: none !important; }
+        }
+
+        .back-link {
+            display: inline-block;
+            font-size: 12px;
+            color: #2f6b3a;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2px;
+            transition: color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #1f4d2e;
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
 <div class="app">
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-    <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-        <h1 style="margin:0;">Имущество ЛЗ «Тропарёвский»</h1>
-        <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
-    </div>
-    <div class="filters">
-                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+            <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                <h1 style="margin:0;">Имущество ЛЗ «Тропарёвский»</h1>
+                <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
+            </div>
+            <div class="filters">
+                <div class="search-wrap">
+                    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+                    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
+                </div>
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
-		<select id="molFilter"><option value="">Все МОЛ</option></select>
+                <select id="molFilter"><option value="">Все МОЛ</option></select>
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -166,8 +193,8 @@
 <script>
 var map = L.map('map', { zoomControl: true }).fitBounds([[55.63897765891317,37.43562619864468],[55.66145047847639,37.51274992087614]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 28,        // разрешаем зумить до 28
-    maxNativeZoom: 19,  // но реальные тайлы есть только до 19
+    maxZoom: 28,
+    maxNativeZoom: 19,
     minZoom: 1
 }).addTo(map);
 
@@ -227,7 +254,7 @@ function addLayerToMap(json, layerName, typeName) {
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
                 status: p['Статус'] || 'Функционирует',
-                mol: p['МОЛ'] || '',
+                mol: String(p['МОЛ'] || '').trim(),
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
                 search: p['Search_Field'] || '',
@@ -247,7 +274,9 @@ addLayerToMap(json__5, 'layer__5', 'Зеленые насаждения');
 
 var typeSelect = document.getElementById('typeFilter');
 var statusSelect = document.getElementById('statusFilter');
+var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
+var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
@@ -256,7 +285,6 @@ var nextBtn = document.getElementById('nextBtn');
 var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
-var molFilter = document.getElementById('molFilter');
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
@@ -286,6 +314,7 @@ function applyFilters() {
     renderTable();
     syncMapWithFilter();
 }
+
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
         if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -317,7 +346,7 @@ function renderTable() {
             tr.classList.add('active');
 
             sidebar.classList.remove('open');
-            mobileToggle.style.display = 'block';
+            showMobileToggle();
 
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
@@ -338,9 +367,28 @@ function renderTable() {
     nextBtn.disabled = currentPage >= totalPages;
 }
 
+function showMobileToggle() {
+    if (window.innerWidth <= 800) {
+        mobileToggle.style.display = 'block';
+    } else {
+        mobileToggle.style.display = '';
+    }
+}
+
 prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
 nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
-searchInput.addEventListener('input', applyFilters);
+
+searchInput.addEventListener('input', function() {
+    searchClear.style.display = searchInput.value ? 'block' : 'none';
+    applyFilters();
+});
+
+searchClear.addEventListener('click', function() {
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    applyFilters();
+});
+
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 molFilter.addEventListener('change', applyFilters);
@@ -352,14 +400,22 @@ mobileToggle.addEventListener('click', function() {
 
 closeCatalog.addEventListener('click', function() {
     sidebar.classList.remove('open');
-    mobileToggle.style.display = 'block';
+    showMobileToggle();
+});
+
+window.addEventListener('resize', function() {
+    if (window.innerWidth > 800) {
+        sidebar.classList.remove('open');
+        mobileToggle.style.display = 'none';
+    } else if (!sidebar.classList.contains('open')) {
+        mobileToggle.style.display = 'block';
+    }
 });
 
 function buildPopup(o) {
     var photos = [];
     if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
     if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
-
 
     if (photos.length === 0) {
         return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
