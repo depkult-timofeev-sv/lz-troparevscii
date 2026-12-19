@@ -25,7 +25,7 @@
         .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #eee; }
         .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
         .filters { display: flex; flex-direction: column; gap: 8px; }
-        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; text-overflow: ellipsis; }
         .counter { font-size: 12px; color: #888; margin-top: 6px; }
 
         .search-wrap { position: relative; }
@@ -112,7 +112,6 @@
             .card-photo { max-height: 220px; }
         }
 
-        /* Скрываем крестик закрытия каталога на ПК */
         @media (min-width: 801px) {
             #closeCatalog { display: none !important; }
         }
@@ -148,6 +147,7 @@
                 </div>
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
+                <select id="accountFilter"><option value="">Все счета</option></select>
                 <select id="molFilter"><option value="">Все МОЛ</option></select>
             </div>
             <div class="counter" id="counter"></div>
@@ -254,6 +254,7 @@ function addLayerToMap(json, layerName, typeName) {
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
                 status: p['Статус'] || 'Функционирует',
+                account: String(p['Счёт'] || '').trim(),
                 mol: String(p['МОЛ'] || '').trim(),
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
@@ -274,6 +275,7 @@ addLayerToMap(json__5, 'layer__5', 'Зеленые насаждения');
 
 var typeSelect = document.getElementById('typeFilter');
 var statusSelect = document.getElementById('statusFilter');
+var accountFilter = document.getElementById('accountFilter');
 var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
 var searchClear = document.getElementById('searchClear');
@@ -291,8 +293,39 @@ var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; 
 types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
 statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
 
-var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
+var allMols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+var allAccounts = Array.from(new Set(allObjects.map(function(o) { return o.account; }).filter(Boolean))).sort();
+
+function fillSelect(select, values, placeholder) {
+    var current = select.value;
+    select.innerHTML = '<option value="">' + placeholder + '</option>';
+    values.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+    if (current && values.indexOf(current) !== -1) {
+        select.value = current;
+    }
+}
+
+function updateCascade() {
+    var acc = accountFilter.value;
+    var mol = molFilter.value;
+
+    var molPool = allObjects.filter(function(o) {
+        return !acc || o.account === acc;
+    });
+    var mols = Array.from(new Set(molPool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+    fillSelect(molFilter, mols, 'Все МОЛ');
+
+    var accPool = allObjects.filter(function(o) {
+        return !mol || o.mol === mol;
+    });
+    var accounts = Array.from(new Set(accPool.map(function(o) { return o.account; }).filter(Boolean))).sort();
+    fillSelect(accountFilter, accounts, 'Все счета');
+}
 
 var currentPage = 1;
 var pageSize = 50;
@@ -303,10 +336,12 @@ function applyFilters() {
     var type = typeSelect.value;
     var status = statusSelect.value;
     var mol = molFilter.value;
+    var account = accountFilter.value;
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
         if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
@@ -391,7 +426,15 @@ searchClear.addEventListener('click', function() {
 
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
-molFilter.addEventListener('change', applyFilters);
+
+accountFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
+molFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
@@ -457,6 +500,7 @@ allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
 });
 
+updateCascade();
 applyFilters();
 </script>
 </body>
